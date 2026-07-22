@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EMS Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+
+    background:#f4f6f9;
+    color:#333;
+
+}
+
+.header{
+
+    background:#1565C0;
+    color:white;
+    padding:18px;
+
+}
+
+.header h2{
+
+    margin-bottom:8px;
+
+}
+
+.header-info{
+
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    font-size:14px;
+
+}
+
+.online{
+
+    color:#00ff88;
+    font-weight:bold;
+
+}
+
+.offline{
+
+    color:#ff5252;
+    font-weight:bold;
+
+}
+
+.container{
+
+    width:95%;
+    max-width:1300px;
+    margin:20px auto;
+
+}
+
+.cards{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+
+    gap:15px;
+
+}
+
+.card{
+
+    background:white;
+
+    border-radius:10px;
+
+    padding:15px;
+
+    box-shadow:0 2px 6px rgba(0,0,0,.15);
+
+}
+
+.card-title{
+
+    font-size:13px;
+
+    color:#666;
+
+}
+
+.card-value{
+
+    margin-top:10px;
+
+    font-size:28px;
+
+    font-weight:bold;
+
+    color:#1565C0;
+
+}
+
+.card-sub{
+
+    margin-top:8px;
+
+    font-size:12px;
+
+    color:#777;
+
+}
+
+.section{
+
+    margin-top:25px;
+
+}
+
+.section h3{
+
+    margin-bottom:12px;
+
+}
+
+.io-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:15px;
+
+}
+
+.io{
+
+    background:white;
+
+    border-radius:10px;
+
+    text-align:center;
+
+    padding:20px;
+
+    box-shadow:0 2px 5px rgba(0,0,0,.15);
+
+}
+
+.lamp{
+
+    width:20px;
+
+    height:20px;
+
+    border-radius:50%;
+
+    margin:auto;
+
+    margin-bottom:10px;
+
+    background:#999;
+
+}
+
+.lamp.on{
+
+    background:#4CAF50;
+
+    box-shadow:0 0 12px #4CAF50;
+
+}
+
+.lamp.off{
+
+    background:#F44336;
+
+    box-shadow:0 0 12px #F44336;
+
+}
+
+.info-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+
+    gap:15px;
+
+}
+
+.info{
+
+    background:white;
+
+    border-radius:10px;
+
+    padding:15px;
+
+    text-align:center;
+
+    box-shadow:0 2px 5px rgba(0,0,0,.15);
+
+}
+
+.info h2{
+
+    margin-top:10px;
+
+    color:#1565C0;
+
+}
+
+.chart-box{
+
+    background:white;
+
+    margin-top:20px;
+
+    border-radius:10px;
+
+    padding:20px;
+
+    box-shadow:0 2px 5px rgba(0,0,0,.15);
+
+}
+
+footer{
+
+    margin:30px;
+
+    text-align:center;
+
+    color:#777;
+
+    font-size:13px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+
+<h2>⚡ EMS DISPLAY DASHBOARD</h2>
+
+<div class="header-info">
+
+<div>Status :
+<span id="status" class="offline">OFFLINE</span>
+</div>
+
+<div>Device :
+<b id="device">-</b>
+</div>
+
+<div>Last Update :
+<span id="lastUpdate">-</span>
+</div>
+
+</div>
+
+</div>
+
+<div class="container">
+
+<div class="cards">
+
+<div class="card">
+
+<div class="card-title">Voltage</div>
+
+<div class="card-value" id="Voltage">--</div>
+
+<div class="card-sub">Volt</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">Current</div>
+
+<div class="card-value" id="Current">--</div>
+
+<div class="card-sub">Ampere</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">Power</div>
+
+<div class="card-value" id="Power">--</div>
+
+<div class="card-sub">Watt</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">Energy</div>
+
+<div class="card-value" id="Energy">--</div>
+
+<div class="card-sub">
+
+Akumulasi sejak
+
+<br>
+
+<span id="EnergyStart">-</span>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">Frequency</div>
+
+<div class="card-value" id="Frequency">--</div>
+
+<div class="card-sub">Hz</div>
+
+</div>
+
+<div class="card">
+
+<div class="card-title">Power Factor</div>
+
+<div class="card-value" id="PF">--</div>
+
+<div class="card-sub">PF</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h3>Digital Input / Output</h3>
+
+<div class="io-grid">
+
+<div class="io">
+
+<div class="lamp off" id="lampDO1"></div>
+
+<h4>DO1</h4>
+
+<p id="DO1">OFF</p>
+
+</div>
+
+<div class="io">
+
+<div class="lamp off" id="lampDO2"></div>
+
+<h4>DO2</h4>
+
+<p id="DO2">OFF</p>
+
+</div>
+
+<div class="io">
+
+<div class="lamp off" id="lampDI1"></div>
+
+<h4>DI1</h4>
+
+<p id="DI1">OFF</p>
+
+</div>
+
+<div class="io">
+
+<div class="lamp off" id="lampDI2"></div>
+
+<h4>DI2</h4>
+
+<p id="DI2">OFF</p>
+
+</div>
+
+</div>
+
+</div>
+<div class="section">
+
+<h3>Informasi Sistem</h3>
+
+<div class="info-grid">
+
+<div class="info">
+<div>RSSI</div>
+<h2 id="RSSI">--</h2>
+</div>
+
+<div class="info">
+<div>Uptime</div>
+<h2 id="UPTIME">--</h2>
+</div>
+
+<div class="info">
+<div>Success Rate</div>
+<h2 id="RATE">--</h2>
+</div>
+
+<div class="info">
+<div>WiFi Reconnect</div>
+<h2 id="RECONNECT">--</h2>
+</div>
+
+<div class="info">
+<div>Total Sent</div>
+<h2 id="TOTAL_SENT">0</h2>
+</div>
+
+<div class="info">
+<div>Total Success</div>
+<h2 id="TOTAL_SUCCESS">0</h2>
+</div>
+
+<div class="info">
+<div>Total Failed</div>
+<h2 id="TOTAL_FAILED">0</h2>
+</div>
+
+<div class="info">
+<div>Total Retry</div>
+<h2 id="TOTAL_RETRY">0</h2>
+</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h3>Grafik Monitoring</h3>
+
+<div class="chart-box">
+
+<canvas id="chartPower" height="110"></canvas>
+
+</div>
+
+</div>
+
+<footer>
+
+EMS Display Monitoring System<br>
+
+Refresh otomatis setiap 5 detik
+
+</footer>
+
+</div>
+
+<script>
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzvkXxHj4XGQnH_g4Q4OVRKbb36ES81goQSSTUgE8MlsKHv8vt6nWQaOWilVjz20cmG/exec?action=data&limit=50";
+
+const ctx =
+document.getElementById("chartPower").getContext("2d");
+
+const chart =
+new Chart(ctx,{
+
+type:"line",
+
+data:{
+
+labels:[],
+
+datasets:[
+
+{
+
+label:"Voltage",
+
+data:[],
+
+borderColor:"#1565C0",
+
+backgroundColor:"transparent",
+
+tension:0.3
+
+},
+
+{
+
+label:"Power",
+
+data:[],
+
+borderColor:"#F57C00",
+
+backgroundColor:"transparent",
+
+tension:0.3
+
+}
+
+]
+
+},
+
+options:{
+
+responsive:true,
+
+interaction:{
+mode:'index',
+intersect:false
+},
+
+plugins:{
+legend:{
+display:true
+}
+}
+
+}
+
+});
+
+function formatDate(dt){
+
+if(!dt) return "-";
+
+const d=new Date(dt);
+
+return d.toLocaleString("id-ID",{
+
+timeZone:"Asia/Jakarta",
+
+day:"2-digit",
+
+month:"short",
+
+year:"numeric",
+
+hour:"2-digit",
+
+minute:"2-digit",
+
+second:"2-digit"
+
+})+" WIB";
+
+}
+
+function formatUptime(sec){
+
+sec=Number(sec);
+
+let hari=Math.floor(sec/86400);
+
+sec%=86400;
+
+let jam=Math.floor(sec/3600);
+
+sec%=3600;
+
+let menit=Math.floor(sec/60);
+
+let detik=sec%60;
+
+return hari+"h "+jam+"j "+menit+"m "+detik+"d";
+
+}
+
+function setLamp(id,state){
+
+let lamp=document.getElementById("lamp"+id);
+
+let txt=document.getElementById(id);
+
+if(Number(state)==1){
+
+lamp.className="lamp on";
+
+txt.innerHTML="ON";
+
+}else{
+
+lamp.className="lamp off";
+
+txt.innerHTML="OFF";
+
+}
+
+}
+function refresh(){
+
+fetch(API_URL)
+
+.then(res=>res.json())
+
+.then(data=>{
+
+if(!data.latest) return;
+
+let d=data.latest;
+
+document.getElementById("status").innerHTML=
+data.online?"🟢 ONLINE":"🔴 OFFLINE";
+
+document.getElementById("status").className=
+data.online?"online":"offline";
+
+document.getElementById("device").innerHTML=
+d["Device ID"] || "-";
+
+document.getElementById("lastUpdate").innerHTML=
+formatDate(d["Timestamp"]);
+
+document.getElementById("Voltage").innerHTML=
+Number(d["Voltage"]).toFixed(1);
+
+document.getElementById("Current").innerHTML=
+Number(d["Current"]).toFixed(2);
+
+document.getElementById("Power").innerHTML=
+Number(d["Power"]).toFixed(0);
+
+document.getElementById("Energy").innerHTML=
+Number(d["Energy"]).toFixed(2)+" kWh";
+
+if(data.first){
+
+document.getElementById("EnergyStart").innerHTML=
+formatDate(data.first["Timestamp"]);
+
+}else{
+
+document.getElementById("EnergyStart").innerHTML="-";
+
+}
+
+document.getElementById("Frequency").innerHTML=
+Number(d["Frequency"]).toFixed(1);
+
+document.getElementById("PF").innerHTML=
+Number(d["PF"]).toFixed(2);
+
+setLamp("DO1",d["DO1"]);
+setLamp("DO2",d["DO2"]);
+setLamp("DI1",d["DI1"]);
+setLamp("DI2",d["DI2"]);
+
+document.getElementById("RSSI").innerHTML=
+d["RSSI"]+" dBm";
+
+document.getElementById("UPTIME").innerHTML=
+formatUptime(d["Uptime(s)"]);
+
+document.getElementById("RECONNECT").innerHTML=
+d["WiFi Reconnect"];
+
+document.getElementById("TOTAL_SENT").innerHTML=
+d["Total Sent"];
+
+document.getElementById("TOTAL_SUCCESS").innerHTML=
+d["Total Success"];
+
+document.getElementById("TOTAL_FAILED").innerHTML=
+d["Total Failed"];
+
+document.getElementById("TOTAL_RETRY").innerHTML=
+d["Total Retry"];
+
+let sent=Number(d["Total Sent"]);
+
+let success=Number(d["Total Success"]);
+
+let rate=0;
+
+if(sent>0){
+
+rate=(success/sent)*100;
+
+}
+
+document.getElementById("RATE").innerHTML=
+rate.toFixed(1)+" %";
+
+chart.data.labels=
+data.history.map(function(r){
+
+return new Date(r["Timestamp"]).toLocaleTimeString("id-ID");
+
+});
+
+chart.data.datasets[0].data=
+data.history.map(function(r){
+
+return Number(r["Voltage"]);
+
+});
+
+chart.data.datasets[1].data=
+data.history.map(function(r){
+
+return Number(r["Power"]);
+
+});
+
+chart.update();
+
+})
+
+.catch(function(err){
+
+console.log(err);
+
+document.getElementById("status").innerHTML="🔴 OFFLINE";
+
+});
+
+}
+
+refresh();
+
+setInterval(refresh,5000);
+
+</script>
+
+</body>
+
+</html>
